@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metric Details - The Benchmark Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': 'rgb(var(--primary))',
+                        'secondary': 'rgb(var(--secondary))',
+                        'accent': 'rgb(var(--accent))',
+                        'dark-bg': 'rgb(var(--bg))',
+                        'card-bg': 'rgb(var(--card))',
+                        'text-primary': 'rgb(var(--text-primary))',
+                        'text-secondary': 'rgb(var(--text-secondary))',
+                        'border-color': 'rgb(var(--border))',
+                        'success': 'rgb(var(--success))',
+                        'warning': 'rgb(var(--warning))',
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: 25, 118, 210;
+            --secondary: 0, 168, 232;
+            --accent: 236, 72, 153;
+            --bg: 245, 247, 250;
+            --card: 255, 255, 255;
+            --text-primary: 51, 51, 51;
+            --text-secondary: 102, 102, 102;
+            --border: 224, 224, 224;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        .dark {
+            --primary: 99, 102, 241;
+            --secondary: 139, 92, 246;
+            --accent: 236, 72, 153;
+            --bg: 15, 23, 42;
+            --card: 30, 41, 59;
+            --text-primary: 241, 245, 249;
+            --text-secondary: 203, 213, 225;
+            --border: 51, 65, 85;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            color: rgb(var(--primary));
+            text-shadow: none;
+        }
+
+        .metric-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 9999px;
+            background: rgba(var(--primary), 0.12);
+            color: rgb(var(--primary));
+            font-size: 1.75rem;
+            box-shadow: 0 10px 30px rgba(var(--primary), 0.15);
+        }
+    </style>
+</head>
+
+<body class="bg-dark-bg text-text-primary font-inter">
+    <%- include('components/navbar.ejs', { currentPage: 'metrics' }); %>
+
+        <!-- Header Section -->
+        <section class="py-12 bg-dark-bg text-center">
+            <div class="max-w-6xl mx-auto px-4">
+                <h1 class="text-4xl font-black mb-4">
+                    <span class="metric-icon mr-3" id="metricIcon">🎯</span>
+                    <span class="gradient-text align-middle" id="metricTitleText">Metric Details</span>
+                </h1>
+                <p class="text-text-secondary text-lg" id="metricDesc">Learn about this performance metric</p>
+            </div>
+        </section>
+
+        <!-- Content Section -->
+        <section class="py-12 bg-dark-bg">
+            <div class="max-w-6xl mx-auto px-4">
+                <!-- Description -->
+                <div class="bg-card-bg border border-border-color rounded-xl p-8 mb-8">
+                    <h2 class="text-2xl font-bold mb-4 text-primary">Overview</h2>
+                    <p class="text-text-secondary text-lg leading-relaxed" id="metricOverview">
+                        Loading metric details...
+                    </p>
+                </div>
+
+                <!-- Best Models -->
+                <div class="bg-card-bg border border-border-color rounded-xl p-8">
+                    <h2 class="text-2xl font-bold mb-6 text-primary">Top Performing Models</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="topModelsContainer">
+                        <div class="text-center text-text-secondary py-8">Loading models...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-card-bg border-t border-border-color py-12 mt-20">
+            <div class="max-w-6xl mx-auto px-4 text-center text-text-secondary text-sm">
+                <p>&copy; 2025 The Benchmark Hub. All rights reserved.</p>
+            </div>
+        </footer>
+
+        <script src="/js/main.js"></script>
+        <script>
+            const metricType = new URLSearchParams(window.location.search).get('metric') || 'speed';
+
+            const metrics = {
+                'speed': {
+                    icon: '⚡',
+                    label: 'Speed',
+                    desc: 'Response Time and Token Throughput',
+                    overview: 'Speed metrics measure how quickly a model can process and respond to requests. This includes response latency (time to first token) and throughput (tokens processed per second). Lower latency means faster responses, while higher throughput indicates better processing capacity.'
+                },
+                'accuracy': {
+                    icon: '🎯',
+                    label: 'Accuracy',
+                    desc: 'Correctness and Reliability',
+                    overview: 'Accuracy metrics evaluate how correctly a model performs across various tasks. This includes factual correctness, task completion rates, and consistency in responses. Higher accuracy indicates better reliability and correctness in answering questions and solving problems.'
+                },
+                'reasoning': {
+                    icon: '🧠',
+                    label: 'Reasoning',
+                    desc: 'Complex Problem-Solving Capabilities',
+                    overview: 'Reasoning metrics assess the model\'s ability to handle complex problem-solving tasks, logical deduction, and multi-step reasoning. This is crucial for tasks requiring deep understanding and analytical thinking across different domains.'
+                },
+                'cost': {
+                    icon: '💰',
+                    label: 'Cost',
+                    desc: 'Price per Token and Overall Efficiency',
+                    overview: 'Cost metrics measure the financial efficiency of using a model. This includes the price per token processed and the overall cost-effectiveness considering quality vs. price. Lower costs enable more affordable deployment at scale.'
+                },
+                'latency': {
+                    icon: '⏱️',
+                    label: 'Latency',
+                    desc: 'End-to-End Response Time Analysis',
+                    overview: 'Latency measures the total time from request submission to receiving a complete response. Lower latency is critical for real-time applications and user experience. This metric includes network latency, processing time, and response generation time.'
+                },
+                'throughput': {
+                    icon: '📊',
+                    label: 'Throughput',
+                    desc: 'Token Processing Capacity per Second',
+                    overview: 'Throughput measures how many tokens a model can process per second. Higher throughput indicates better scalability and ability to handle concurrent requests. This is essential for high-volume production deployments.'
+                },
+                'contextSize': {
+                    icon: '💾',
+                    label: 'Context Size',
+                    desc: 'Maximum Context Window and Capacity',
+                    overview: 'Context size measures the maximum number of tokens a model can process in a single request. Larger context windows allow handling of longer documents, conversations, and files. This is essential for tasks requiring comprehensive document analysis.'
+                },
+                'thinking': {
+                    icon: '🧩',
+                    label: 'Thinking',
+                    desc: 'Advanced Reasoning and Computation Capabilities',
+                    overview: 'Thinking metrics evaluate a model\'s ability to perform extended reasoning tasks with computation time. This includes chain-of-thought reasoning, deep research capabilities, and specialized reasoning modes for complex problem-solving.'
+                },
+                'coding': {
+                    icon: '💻',
+                    label: 'Coding',
+                    desc: 'Software Engineering and Code Generation Capabilities',
+                    overview: 'Coding metrics evaluate a model\'s ability to write, understand, debug, and refactor code across different programming languages and paradigms. This includes solving real-world software engineering tasks, API integrations, algorithmic challenges, and repository-level code understanding.'
+                }
+            };
+
+            const metricInfo = metrics[metricType] || metrics['speed'];
+            document.getElementById('metricIcon').textContent = metricInfo.icon;
+            document.getElementById('metricTitleText').textContent = metricInfo.label;
+            document.getElementById('metricDesc').textContent = metricInfo.desc;
+            document.getElementById('metricOverview').textContent = metricInfo.overview;
+
+            // Fetch performance metrics for this type
+            async function loadMetrics() {
+                try {
+                    const response = await fetch(`/api/metrics/${metricType}`);
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch metrics');
+                    }
+                    const data = await response.json();
+
+                    const container = document.getElementById('topModelsContainer');
+                    container.innerHTML = data.map((metric, idx) => `
+                    <div class="bg-card-bg border border-border-color rounded-lg p-6 hover:border-primary/50 transition-all">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-3xl font-black text-primary">#${metric.rank}</div>
+                            <div class="text-2xl">🏆</div>
+                        </div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">${metric.modelName}</h3>
+                        <p class="text-text-secondary text-sm mb-3">${metric.unit || ''}</p>
+                        <div class="pt-4 border-t border-border-color">
+                            <p class="text-2xl font-black text-secondary">${metric.score}</p>
+                            <p class="text-xs text-text-secondary">${metric.secondaryInfo || 'Performance Score'}</p>
+                        </div>
+                    </div>
+                `).join('');
+                } catch (error) {
+                    console.error('Error loading metrics:', error);
+                    document.getElementById('topModelsContainer').innerHTML = '<div class="col-span-full text-red-500 text-center py-8">Failed to load metrics</div>';
+                }
+            }
+
+            loadMetrics();
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,19 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 150" xml:space="preserve">
+<defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#2196F3"/> <stop offset="100%" style="stop-color:#673AB7"/> </linearGradient>
+</defs>
+<g id="Logo_Icon" transform="translate(20, 25) scale(0.8)">
+    <circle cx="64" cy="64" r="60" fill="none" stroke="url(#logoGradient)" stroke-width="6" />
+    <path d="M14,64 L114,64 M64,14 L64,114 M28,28 L100,100 M100,28 L28,100" stroke="url(#logoGradient)" stroke-width="3" fill="none"/>
+    <circle cx="14" cy="64" r="6" fill="url(#logoGradient)"/>
+    <circle cx="114" cy="64" r="6" fill="url(#logoGradient)"/>
+    <circle cx="64" cy="114" r="6" fill="url(#logoGradient)"/>
+    <circle cx="28" cy="100" r="6" fill="url(#logoGradient)"/>
+    <circle cx="100" cy="100" r="6" fill="url(#logoGradient)"/>
+    
+    <path d="M34,90 L34,60 L54,40 L74,70 L94,20 L104,30 L104,90 Z" fill="url(#logoGradient)"/>
+    <polygon points="94,20 120,10 110,40" fill="url(#logoGradient)"/>
+</g>
+<text x="140" y="95" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#ffffff">THE BENCHMARK HUB</text>
+</svg>

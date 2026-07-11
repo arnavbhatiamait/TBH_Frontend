@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Benchmark Hub — Leaderboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: 'rgb(var(--primary))',
+                        secondary: 'rgb(var(--secondary))',
+                        accent: 'rgb(var(--accent))',
+                        'dark-bg': 'rgb(var(--bg))',
+                        'card-bg': 'rgb(var(--card))',
+                        'text-primary': 'rgb(var(--text-primary))',
+                        'text-secondary': 'rgb(var(--text-secondary))',
+                        'border-color': 'rgb(var(--border))',
+                        success: 'rgb(var(--success))',
+                        warning: 'rgb(var(--warning))'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: 25, 118, 210;
+            --secondary: 0, 168, 232;
+            --accent: 236, 72, 153;
+            --bg: 245, 247, 250;
+            --card: 255, 255, 255;
+            --text-primary: 51, 51, 51;
+            --text-secondary: 102, 102, 102;
+            --border: 224, 224, 224;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        body.dark {
+            --primary: 99, 102, 241;
+            --secondary: 139, 92, 246;
+            --accent: 236, 72, 153;
+            --bg: 15, 23, 42;
+            --card: 30, 41, 59;
+            --text-primary: 241, 245, 249;
+            --text-secondary: 203, 213, 225;
+            --border: 51, 65, 85;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .leaderboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .leaderboard-card {
+            background: linear-gradient(180deg, rgba(var(--card), 0.95), rgba(var(--card), 0.8));
+            border: 1px solid rgba(var(--border), 0.85);
+            border-radius: 28px;
+            padding: 1.75rem;
+            box-shadow: 0 25px 45px rgba(15, 23, 42, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leaderboard-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(var(--primary), 0.15), transparent 45%);
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        .leaderboard-card>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .leaderboard-header h3 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .leaderboard-meta {
+            margin-top: 0.35rem;
+            font-size: 0.8rem;
+            color: rgb(var(--text-secondary));
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .leaderboard-meta span {
+            background: rgba(var(--border), 0.25);
+            border-radius: 999px;
+            padding: 0.35rem 0.95rem;
+            font-weight: 500;
+        }
+
+        .leaderboard-bars {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .leaderboard-row .row-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .leaderboard-row .bar-track {
+            height: 0.65rem;
+            border-radius: 999px;
+            background: rgba(var(--border), 0.4);
+            overflow: hidden;
+        }
+
+        .leaderboard-row .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgb(var(--primary)), rgb(var(--secondary)));
+            box-shadow: 0 0 12px rgba(var(--primary), 0.35);
+            opacity: 0.95;
+            transition: width 0.5s ease;
+        }
+
+        .hero-block {
+            text-align: center;
+            padding: 3.5rem 1rem 2.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.75rem, 5vw, 3.5rem);
+            font-weight: 800;
+            color: rgb(var(--primary));
+            text-shadow: 0 10px 30px rgba(var(--primary), 0.15);
+            margin: 0 0 0.6rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.05rem;
+            color: rgb(var(--text-secondary));
+            margin: 0;
+        }
+
+        .leaderboard-inline-btn {
+            margin-top: 1.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            align-items: center;
+        }
+
+        .leaderboard-inline-btn .inline-link {
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            background: rgba(var(--primary), 0.15);
+            border: 1px solid rgba(var(--primary), 0.4);
+            color: rgb(var(--primary));
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .leaderboard-inline-btn .inline-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .leaderboard-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(var(--border), 0.5);
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+
+<body class="bg-dark-bg text-text-primary font-inter">
+    <%- include('components/navbar.ejs', { currentPage: 'leaderboard' }); %>
+        <% const lastUpdatedLabel=lastUpdated ? new Date(lastUpdated).toLocaleString('en-US', { dateStyle: 'medium' ,
+            timeStyle: 'short' }) : 'Syncing now' ; const iconMap={ complex_resoning: '🧠' , constraint_bench: '🧯' ,
+            video_generation: '🎬' , image_generation: '🖼️' , speech_generation: '🎙️' , multimodal_reasoning: '🛰️' ,
+            agentic_search: '🔎' , deep_research_agent: '🧭' }; const parseScoreValue=(value)=> {
+            if (value === undefined || value === null) return 0;
+            const numStr = value.toString().replace(/[^0-9.\-]/g, '');
+            const parsed = parseFloat(numStr);
+            return Number.isFinite(parsed) ? parsed : 0;
+            };
+            %>
+            <main class="space-y-12 pb-20">
+                <section class="py-12 bg-dark-bg relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-dark-bg"></div>
+                    <div class="max-w-6xl mx-auto px-4 relative z-10">
+                        <div class="hero-block">
+                            <h1 class="hero-title">Leaderboard</h1>
+                            <p class="hero-subtitle">Elite models per use case — updated from the latest benchmarking
+                                API.</p>
+                        </div>
+                        <div class="flex justify-center"></div>
+                    </div>
+                </section>
+
+                <section class="max-w-6xl mx-auto px-4">
+                    <% if (errorMessage) { %>
+                        <div class="glass-panel rounded-3xl p-5 text-sm text-text-secondary border-border-color">
+                            <p>
+                                <%= errorMessage %>
+                            </p>
+                        </div>
+                        <% } %>
+
+                            <% if (!leaderboardUseCases || !leaderboardUseCases.length) { %>
+                                <div
+                                    class="rounded-3xl border border-border-color bg-card-bg p-10 text-center text-text-secondary">
+                                    Leaderboard data is warming up — the first sync may take a moment. Reload the page
+                                    in a few
+                                    seconds to watch the top 3 models land on each card.
+                                </div>
+                                <% } else { %>
+                                    <div class="leaderboard-grid">
+                                        <% leaderboardUseCases.forEach((useCase)=> {
+                                            const totalModels = useCase.tables.reduce((sum, table) => (
+                                            sum + (Array.isArray(table.rows) ? table.rows.length : 0)
+                                            ), 0);
+                                            const table = useCase.tables[0];
+                                            const columns = table?.columns || [];
+                                            const modelColumn = columns.find((col) => /model/i.test(col)) || columns[1]
+                                            || 'Model';
+                                            const metricColumns = columns.filter((col) => !/rank|model/i.test(col));
+                                            const metricColumn = metricColumns[0] || columns[2] ||
+                                            columns[columns.length - 1] || 'Score';
+                                            const rows = Array.isArray(table?.rows) ? table.rows : [];
+                                            const metricValues = rows.map((row) => parseScoreValue(row[metricColumn]));
+                                            const maxMetric = Math.max(...metricValues.filter((n) =>
+                                            Number.isFinite(n)), 0);
+                                            %>
+                                            <article class="leaderboard-card">
+                                                <div class="leaderboard-header">
+                                                    <div>
+                                                        <p
+                                                            class="text-xs uppercase tracking-[0.3em] text-text-secondary">
+                                                            Use case</p>
+                                                        <h3>
+                                                            <%= useCase.name %>
+                                                        </h3>
+                                                    </div>
+                                                    <div class="leaderboard-icon">
+                                                        <%= iconMap[useCase.key] || '📊' %>
+                                                    </div>
+                                                </div>
+                                                <div class="leaderboard-bars">
+                                                    <% rows.forEach((row)=> {
+                                                        const rawMetric = row[metricColumn] ?? row[columns[2]] ?? '-';
+                                                        const parsedValue = parseScoreValue(rawMetric);
+                                                        const width = maxMetric > 0
+                                                        ? Math.max(0, Math.min(100, (parsedValue / maxMetric) * 100))
+                                                        : 0;
+                                                        const label = row[modelColumn] || 'Model';
+                                                        %>
+                                                        <div class="leaderboard-row">
+                                                            <div class="row-label">
+                                                                <span>
+                                                                    <%= label %>
+                                                                </span>
+                                                                <span>
+                                                                    <%= rawMetric %>
+                                                                </span>
+                                                            </div>
+                                                            <div class="bar-track">
+                                                                <div class="bar-fill" style="width: <%= width %>%;">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <% }); %>
+                                                </div>
+                                                <div class="leaderboard-inline-btn">
+                                                    <a class="inline-link"
+                                                        href="/leaderboard/use-case/<%= useCase.key %>">Explore this use
+                                                        case</a>
+                                                </div>
+                                            </article>
+                                            <% }) %>
+                                    </div>
+                                    <% } %>
+                </section>
+            </main>
+
+            <footer class="bg-card-bg border-t border-border-color py-12 mt-10">
+                <div class="max-w-6xl mx-auto px-4 text-sm text-text-secondary text-center">
+                    <p>&copy; 2025 The Benchmark Hub. All rights reserved.</p>
+                </div>
+            </footer>
+            <script src="/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Benchmark Hub - LLM Model Performance Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': 'rgb(var(--primary))',
+                        'secondary': 'rgb(var(--secondary))',
+                        'accent': 'rgb(var(--accent))',
+                        'dark-bg': 'rgb(var(--bg))',
+                        'card-bg': 'rgb(var(--card))',
+                        'text-primary': 'rgb(var(--text-primary))',
+                        'text-secondary': 'rgb(var(--text-secondary))',
+                        'border-color': 'rgb(var(--border))',
+                        'success': 'rgb(var(--success))',
+                        'warning': 'rgb(var(--warning))',
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: 25, 118, 210;
+            --secondary: 0, 168, 232;
+            --accent: 236, 72, 153;
+            --bg: 245, 247, 250;
+            --card: 255, 255, 255;
+            --text-primary: 51, 51, 51;
+            --text-secondary: 102, 102, 102;
+            --border: 224, 224, 224;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        .dark {
+            --primary: 99, 102, 241;
+            --secondary: 139, 92, 246;
+            --accent: 236, 72, 153;
+            --bg: 15, 23, 42;
+            --card: 30, 41, 59;
+            --text-primary: 241, 245, 249;
+            --text-secondary: 203, 213, 225;
+            --border: 51, 65, 85;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, rgba(var(--primary), 0.95), rgba(var(--secondary), 0.95));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Remove background gradient in light theme only */
+        :root section.py-20 {
+            background: rgb(var(--bg)) !important;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgb(var(--primary)), rgb(var(--secondary)));
+            color: white;
+            box-shadow: 0 10px 15px rgba(var(--primary), 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px rgba(var(--primary), 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: rgb(var(--text-primary));
+            border: 2px solid rgb(var(--border));
+        }
+
+        .btn-secondary:hover {
+            border-color: rgb(var(--primary));
+            color: rgb(var(--primary));
+        }
+
+        .news-cta-btn {
+            background: linear-gradient(135deg, rgba(var(--primary), 0.95), rgba(var(--secondary), 0.95));
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(var(--primary), 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .news-cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 40px rgba(var(--primary), 0.35);
+        }
+
+        .rotating-text {
+            display: inline-block;
+            min-width: 300px;
+            text-align: left;
+            animation: fadeInOut 0.5s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-dark-bg text-text-primary font-inter overflow-x-hidden">
+    <%- include('components/navbar.ejs', { currentPage: 'home' }); %>
+        <% const featuredLeaderboards=typeof homeLeaderboard !=='undefined' && Array.isArray(homeLeaderboard) ?
+            homeLeaderboard : []; %>
+
+            <!-- Hero Section -->
+            <section class="py-20 bg-dark-bg relative overflow-hidden">
+                <div class="absolute -top-20 -right-10 w-96 h-96 bg-dark-bg rounded-full blur-3xl">
+                </div>
+                <div class="max-w-6xl mx-auto px-4 relative z-10">
+                    <div class="text-center">
+                        <h1 class="text-5xl md:text-6xl font-black leading-tight mb-6">
+                            FIND THE BEST MODEL FOR....<br>
+                            <span class="gradient-text rotating-text" id="rotatingText">LEGAL</span>
+                        </h1>
+                        <p class="text-text-secondary text-xl mb-10 max-w-2xl mx-auto leading-relaxed">
+                            Comprehensive benchmarking results for the latest Large Language Models across multiple
+                            performance
+                            metrics
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+                            <a href="/benchmarks" class="btn btn-primary px-8 py-4 text-lg">View Benchmarks</a>
+                            <a href="/compare" class="btn btn-secondary px-8 py-4 text-lg">Compare Models</a>
+                            <a href="/benchmark-request" class="btn btn-primary px-8 py-4 text-lg">Benchmark Your
+                                Model</a>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                        <div class="bg-card-bg p-8 rounded-xl border border-border-color text-center">
+                            <div class="text-4xl font-black gradient-text mb-2" id="modelCount">0</div>
+                            <div class="text-text-secondary uppercase text-sm tracking-wider">Models Tested</div>
+                        </div>
+                        <div class="bg-card-bg p-8 rounded-xl border border-border-color text-center">
+                            <div class="text-4xl font-black gradient-text mb-2" id="benchmarkCount">0</div>
+                            <div class="text-text-secondary uppercase text-sm tracking-wider">Benchmarks Run</div>
+                        </div>
+                        <div class="bg-card-bg p-8 rounded-xl border border-border-color text-center">
+                            <div class="text-4xl font-black gradient-text mb-2" id="performanceCount">0</div>
+                            <div class="text-text-secondary uppercase text-sm tracking-wider">Performance Metrics</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="py-20 bg-dark-bg">
+                <div class="max-w-6xl mx-auto px-4">
+                    <h2 class="text-4xl font-bold text-center mb-16">Key Performance Metrics</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <a href="/metric?metric=speed"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">⚡</div>
+                            <h3 class="text-xl font-semibold mb-3">Speed</h3>
+                            <p class="text-text-secondary">Response time and tokens per second measurement</p>
+                        </a>
+                        <a href="/metric?metric=accuracy"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">🎯</div>
+                            <h3 class="text-xl font-semibold mb-3">Accuracy</h3>
+                            <p class="text-text-secondary">Correctness and reliability across various tasks</p>
+                        </a>
+                        <a href="/metric?metric=reasoning"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">🧠</div>
+                            <h3 class="text-xl font-semibold mb-3">Reasoning</h3>
+                            <p class="text-text-secondary">Complex problem-solving capabilities</p>
+                        </a>
+                        <a href="/metric?metric=cost"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">💰</div>
+                            <h3 class="text-xl font-semibold mb-3">Cost</h3>
+                            <p class="text-text-secondary">Price per token and overall efficiency</p>
+                        </a>
+                        <a href="/metric?metric=latency"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">⏱️</div>
+                            <h3 class="text-xl font-semibold mb-3">Latency</h3>
+                            <p class="text-text-secondary">End-to-end response time analysis</p>
+                        </a>
+                        <a href="/metric?metric=throughput"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">📊</div>
+                            <h3 class="text-xl font-semibold mb-3">Throughput</h3>
+                            <p class="text-text-secondary">Token processing capacity per second</p>
+                        </a>
+                        <a href="/metric?metric=contextSize"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">💾</div>
+                            <h3 class="text-xl font-semibold mb-3">Context Size</h3>
+                            <p class="text-text-secondary">Maximum context window and capacity</p>
+                        </a>
+                        <a href="/metric?metric=thinking"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">🧩</div>
+                            <h3 class="text-xl font-semibold mb-3">Thinking</h3>
+                            <p class="text-text-secondary">Advanced reasoning and computation capabilities</p>
+                        </a>
+                        <a href="/metric?metric=coding"
+                            class="bg-card-bg p-8 rounded-xl border border-border-color hover:border-primary hover:-translate-y-2 transition-all duration-300 cursor-pointer">
+                            <div class="text-5xl mb-4">💻</div>
+                            <h3 class="text-xl font-semibold mb-3">Coding</h3>
+                            <p class="text-text-secondary">Software engineering and code generation capabilities</p>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Top Models Section -->
+            <section class="py-20 bg-dark-bg">
+                <div class="max-w-7xl mx-auto px-4">
+                    <h2 class="text-4xl font-bold text-center mb-4">Latest Benchmark Results</h2>
+                    <p class="text-text-secondary text-center mb-12">Top 5 LLM models with comprehensive performance
+                        metrics
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+                        <!-- Gemini 3 Pro Card -->
+                        <div
+                            class="bg-card-bg border-2 border-primary rounded-xl p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                            <div class="text-center mb-4">
+                                <div class="text-2xl font-black text-primary mb-2">Gemini 3 Pro</div>
+                                <div class="text-xs text-text-secondary uppercase tracking-wider">Google</div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⚡ Speed</span>
+                                    <span class="text-sm font-semibold text-text-primary">~110 TPS</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🎯 Accuracy</span>
+                                    <span class="text-sm font-bold text-success">91.9% 🏆</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧠 Reasoning</span>
+                                    <span class="text-sm font-bold text-success">100/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💰 Cost</span>
+                                    <span class="text-sm font-semibold text-text-primary">$2/$8</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⏱️ Latency</span>
+                                    <span class="text-sm font-semibold text-text-primary">0.40s</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">📊 Throughput</span>
+                                    <span class="text-sm font-semibold text-text-primary">High</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💾 Context</span>
+                                    <span class="text-sm font-bold text-success">2M</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧩 Thinking</span>
+                                    <span class="text-sm font-bold text-success">Native</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-xs text-text-secondary">💻 Coding</span>
+                                    <span class="text-sm font-semibold text-text-primary">76.2%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Claude Sonnet 4.5 Card -->
+                        <div
+                            class="bg-card-bg border-2 border-secondary rounded-xl p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                            <div class="text-center mb-4">
+                                <div class="text-2xl font-black text-secondary mb-2">Claude Sonnet 4.5</div>
+                                <div class="text-xs text-text-secondary uppercase tracking-wider">Anthropic</div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⚡ Speed</span>
+                                    <span class="text-sm font-semibold text-text-primary">~85 TPS</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🎯 Accuracy</span>
+                                    <span class="text-sm font-semibold text-text-primary">88.5%</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧠 Reasoning</span>
+                                    <span class="text-sm font-semibold text-text-primary">92/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💰 Cost</span>
+                                    <span class="text-sm font-semibold text-text-primary">$3/$15</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⏱️ Latency</span>
+                                    <span class="text-sm font-semibold text-text-primary">0.45s</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">📊 Throughput</span>
+                                    <span class="text-sm font-semibold text-text-primary">Medium</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💾 Context</span>
+                                    <span class="text-sm font-semibold text-text-primary">200K</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧩 Thinking</span>
+                                    <span class="text-sm font-semibold text-text-primary">85/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-xs text-text-secondary">💻 Coding</span>
+                                    <span class="text-sm font-bold text-success">82.0% 💻</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Llama 4 Scout Card -->
+                        <div
+                            class="bg-card-bg border-2 border-accent rounded-xl p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                            <div class="text-center mb-4">
+                                <div class="text-2xl font-black text-accent mb-2">Llama 4 Scout</div>
+                                <div class="text-xs text-text-secondary uppercase tracking-wider">Meta</div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⚡ Speed</span>
+                                    <span class="text-sm font-bold text-success">2,600 TPS ⚡</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🎯 Accuracy</span>
+                                    <span class="text-sm font-semibold text-text-primary">82.0%</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧠 Reasoning</span>
+                                    <span class="text-sm font-semibold text-text-primary">75/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💰 Cost</span>
+                                    <span class="text-sm font-bold text-success">$0.05/$0.1 💰</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⏱️ Latency</span>
+                                    <span class="text-sm font-bold text-success">0.10s 🚀</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">📊 Throughput</span>
+                                    <span class="text-sm font-bold text-success">Extreme</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💾 Context</span>
+                                    <span class="text-sm font-semibold text-text-primary">128K</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧩 Thinking</span>
+                                    <span class="text-sm font-semibold text-text-secondary">N/A</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-xs text-text-secondary">💻 Coding</span>
+                                    <span class="text-sm font-semibold text-text-primary">~50%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GPT-5.1 Card -->
+                        <div
+                            class="bg-card-bg border-2 border-warning rounded-xl p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                            <div class="text-center mb-4">
+                                <div class="text-2xl font-black text-warning mb-2">GPT-5.1</div>
+                                <div class="text-xs text-text-secondary uppercase tracking-wider">OpenAI</div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⚡ Speed</span>
+                                    <span class="text-sm font-semibold text-text-primary">~95 TPS</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🎯 Accuracy</span>
+                                    <span class="text-sm font-semibold text-text-primary">88.1%</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧠 Reasoning</span>
+                                    <span class="text-sm font-bold text-success">100/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💰 Cost</span>
+                                    <span class="text-sm font-semibold text-text-primary">$1.25/$10</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⏱️ Latency</span>
+                                    <span class="text-sm font-semibold text-text-primary">0.50s</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">📊 Throughput</span>
+                                    <span class="text-sm font-semibold text-text-primary">High</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💾 Context</span>
+                                    <span class="text-sm font-semibold text-text-primary">400K</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧩 Thinking</span>
+                                    <span class="text-sm font-semibold text-text-primary">90/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-xs text-text-secondary">💻 Coding</span>
+                                    <span class="text-sm font-semibold text-text-primary">76.3%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grok 4.1 Card -->
+                        <div
+                            class="bg-card-bg border-2 border-primary rounded-xl p-6 hover:shadow-xl transition-all hover:-translate-y-1">
+                            <div class="text-center mb-4">
+                                <div class="text-2xl font-black text-primary mb-2">Grok 4.1</div>
+                                <div class="text-xs text-text-secondary uppercase tracking-wider">xAI</div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⚡ Speed</span>
+                                    <span class="text-sm font-semibold text-text-primary">~140 TPS</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🎯 Accuracy</span>
+                                    <span class="text-sm font-semibold text-text-primary">89.0%</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧠 Reasoning</span>
+                                    <span class="text-sm font-semibold text-text-primary">94/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💰 Cost</span>
+                                    <span class="text-sm font-semibold text-text-primary">$0.20/$0.5</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">⏱️ Latency</span>
+                                    <span class="text-sm font-semibold text-text-primary">0.35s</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">📊 Throughput</span>
+                                    <span class="text-sm font-semibold text-text-primary">Very High</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">💾 Context</span>
+                                    <span class="text-sm font-semibold text-text-primary">1M</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-border-color">
+                                    <span class="text-xs text-text-secondary">🧩 Thinking</span>
+                                    <span class="text-sm font-semibold text-text-primary">94/100</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2">
+                                    <span class="text-xs text-text-secondary">💻 Coding</span>
+                                    <span class="text-sm font-semibold text-text-primary">75.0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center gap-4 flex-wrap mb-8">
+                        <div class="bg-card-bg border border-border-color rounded-lg px-4 py-2">
+                            <span class="text-xs text-text-secondary">🏆 = Best Overall</span>
+                        </div>
+                        <div class="bg-card-bg border border-border-color rounded-lg px-4 py-2">
+                            <span class="text-xs text-text-secondary">⚡ = Fastest</span>
+                        </div>
+                        <div class="bg-card-bg border border-border-color rounded-lg px-4 py-2">
+                            <span class="text-xs text-text-secondary">💰 = Most Cost-Effective</span>
+                        </div>
+                        <div class="bg-card-bg border border-border-color rounded-lg px-4 py-2">
+                            <span class="text-xs text-text-secondary">🚀 = Lowest Latency</span>
+                        </div>
+                        <div class="bg-card-bg border border-border-color rounded-lg px-4 py-2">
+                            <span class="text-xs text-text-secondary">💻 = Best Coding</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="/benchmarks" class="btn btn-primary px-8 py-4 text-lg">View All Benchmarks</a>
+                        <a href="/compare" class="btn btn-secondary px-8 py-4 text-lg ml-4">Compare Models</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Top News Section -->
+            <section class="py-16 bg-dark-bg">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="mb-8 text-center">
+                        <h2 class="text-4xl font-bold text-text-primary mb-3">Latest News Highlights</h2>
+                        <p class="text-text-secondary mb-4">Top 5 AI news stories with the same card style as our
+                            benchmark
+                            results.</p>
+                        <a href="/news"
+                            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl news-cta-btn font-semibold transition justify-center">
+                            View All News
+                            <span aria-hidden>↗</span>
+                        </a>
+                    </div>
+
+                    <div id="homeTopNews" class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6 w-full">
+                        <div class="col-span-1 lg:col-span-5 text-text-secondary">Loading top news...</div>
+                    </div>
+                </div>
+            </section>
+
+            <% if (featuredLeaderboards.length) { %>
+                <!-- Leaderboard Snapshot Section -->
+                <section class="py-20 bg-dark-bg">
+                    <div class="max-w-7xl mx-auto px-4">
+                        <div class="text-center mb-10 space-y-3">
+                            <h2 class="text-4xl font-bold text-text-primary">Leaderboard</h2>
+                            <p class="text-text-secondary max-w-2xl mx-auto">Three featured boards with the leading two
+                                models and their standout metrics. Stay on top of the fastest movers.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <% featuredLeaderboards.forEach((useCase)=> { %>
+                                <% const primaryTable=(useCase.tables && useCase.tables[0]) ? useCase.tables[0] : null;
+                                    %>
+                                    <% const columns=primaryTable && Array.isArray(primaryTable.columns) ?
+                                        primaryTable.columns.slice(0, 4) : []; %>
+                                        <% const rows=primaryTable && Array.isArray(primaryTable.rows) ?
+                                            primaryTable.rows.slice(0, 2) : []; %>
+                                            <% const modelColumn=columns.find((c)=>
+                                                String(c).toLowerCase().includes('model')) || columns[0]; %>
+                                                <% const metricCandidates=columns.filter((c)=> c !== modelColumn); %>
+                                                    <% const nonRankMetrics=metricCandidates.filter((c)=>
+                                                        !String(c).toLowerCase().includes('rank')); %>
+                                                        <% const metricColumns=(nonRankMetrics.length ? nonRankMetrics :
+                                                            metricCandidates).slice(0, 2); %>
+                                                            <% const primaryMetric=metricColumns[0] ||
+                                                                metricCandidates[0]; %>
+                                                                <% const secondaryMetric=metricColumns[1] ||
+                                                                    metricCandidates[1] || null; %>
+                                                                    <article
+                                                                        class="bg-card-bg border border-border-color rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
+                                                                        <div
+                                                                            class="flex items-start justify-between gap-3 mb-5">
+                                                                            <div class="space-y-1">
+                                                                                <div
+                                                                                    class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wide">
+                                                                                    Use Case</div>
+                                                                                <h3
+                                                                                    class="text-xl font-bold text-text-primary">
+                                                                                    <%= useCase.name %>
+                                                                                </h3>
+                                                                                <p
+                                                                                    class="text-sm text-text-secondary max-w-md">
+                                                                                    <%= useCase.description %>
+                                                                                </p>
+                                                                            </div>
+                                                                            <a class="text-sm font-semibold text-primary hover:underline"
+                                                                                href="/leaderboard/use-case/<%= useCase.key %>">Details</a>
+                                                                        </div>
+
+                                                                        <% if (primaryTable && modelColumn &&
+                                                                            rows.length) { %>
+                                                                            <div class="space-y-3">
+                                                                                <% rows.forEach((row, rowIdx)=> { %>
+                                                                                    <% const rankRaw=row.rank ||
+                                                                                        row.Rank || row.position ||
+                                                                                        rowIdx + 1; %>
+                                                                                        <% const
+                                                                                            primaryValueRaw=primaryMetric
+                                                                                            ? row[primaryMetric] : null;
+                                                                                            %>
+                                                                                            <% const
+                                                                                                primaryValueNum=primaryMetric
+                                                                                                && primaryValueRaw
+                                                                                                !==null &&
+                                                                                                primaryValueRaw
+                                                                                                !==undefined ?
+                                                                                                parseFloat(String(primaryValueRaw).replace(/[^0-9.]/g, ''
+                                                                                                )) : NaN; %>
+                                                                                                <% const
+                                                                                                    chartValue=isNaN(primaryValueNum)
+                                                                                                    ? 0 : Math.min(100,
+                                                                                                    primaryValueNum); %>
+                                                                                                    <div
+                                                                                                        class="flex flex-col gap-3 p-4 rounded-xl border border-border-color <%= rowIdx === 0 ? 'bg-primary/5 border-primary/40' : 'bg-dark-bg/30' %>">
+                                                                                                        <div
+                                                                                                            class="flex items-start gap-3">
+                                                                                                            <div
+                                                                                                                class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-lg">
+                                                                                                                #<%= rankRaw
+                                                                                                                    %>
+                                                                                                            </div>
+                                                                                                            <div
+                                                                                                                class="flex-1 min-w-0">
+                                                                                                                <div
+                                                                                                                    class="flex justify-between items-start gap-3">
+                                                                                                                    <div
+                                                                                                                        class="truncate">
+                                                                                                                        <p
+                                                                                                                            class="text-sm text-text-secondary uppercase tracking-wide">
+                                                                                                                            Model
+                                                                                                                        </p>
+                                                                                                                        <p
+                                                                                                                            class="text-lg font-semibold text-primary truncate">
+                                                                                                                            <%= row[modelColumn]
+                                                                                                                                || '—'
+                                                                                                                                %>
+                                                                                                                        </p>
+                                                                                                                    </div>
+                                                                                                                    <a class="text-xs font-semibold text-text-secondary hover:text-primary"
+                                                                                                                        href="/leaderboard/use-case/<%= useCase.key %>">View
+                                                                                                                        board</a>
+                                                                                                                </div>
+                                                                                                                <div
+                                                                                                                    class="mt-3 grid grid-cols-3 gap-3 items-center">
+                                                                                                                    <div
+                                                                                                                        class="col-span-2">
+                                                                                                                        <p
+                                                                                                                            class="text-xs text-text-secondary uppercase tracking-wide">
+                                                                                                                            <%= primaryMetric
+                                                                                                                                || 'Score'
+                                                                                                                                %>
+                                                                                                                        </p>
+                                                                                                                        <p
+                                                                                                                            class="text-sm font-semibold text-text-primary">
+                                                                                                                            <%= primaryMetric
+                                                                                                                                &&
+                                                                                                                                primaryValueRaw
+                                                                                                                                !==undefined
+                                                                                                                                &&
+                                                                                                                                primaryValueRaw
+                                                                                                                                !==null
+                                                                                                                                ?
+                                                                                                                                primaryValueRaw
+                                                                                                                                : '—'
+                                                                                                                                %>
+                                                                                                                        </p>
+                                                                                                                    </div>
+                                                                                                                    <div
+                                                                                                                        class="flex justify-end">
+                                                                                                                        <canvas
+                                                                                                                            class="leaderboard-mini-chart"
+                                                                                                                            width="72"
+                                                                                                                            height="72"
+                                                                                                                            data-value="<%= chartValue %>"
+                                                                                                                            data-label="<%= primaryMetric || 'Score' %>"></canvas>
+                                                                                                                    </div>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                        <% if
+                                                                                                            (secondaryMetric)
+                                                                                                            { %>
+                                                                                                            <div
+                                                                                                                class="grid grid-cols-2 gap-3">
+                                                                                                                <div
+                                                                                                                    class="p-3 rounded-lg border border-border-color bg-card-bg/60">
+                                                                                                                    <p
+                                                                                                                        class="text-xs text-text-secondary uppercase tracking-wide">
+                                                                                                                        <%= secondaryMetric
+                                                                                                                            %>
+                                                                                                                    </p>
+                                                                                                                    <p
+                                                                                                                        class="text-sm font-semibold text-text-primary">
+                                                                                                                        <%= row[secondaryMetric]===undefined
+                                                                                                                            ||
+                                                                                                                            row[secondaryMetric]===null
+                                                                                                                            ? '—'
+                                                                                                                            :
+                                                                                                                            row[secondaryMetric]
+                                                                                                                            %>
+                                                                                                                    </p>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                            <% } %>
+                                                                                                    </div>
+                                                                                                    <% }) %>
+                                                                            </div>
+                                                                            <% } else { %>
+                                                                                <p class="text-sm text-text-secondary">
+                                                                                    Leaderboard data coming soon.</p>
+                                                                                <% } %>
+
+                                                                                    <div
+                                                                                        class="mt-4 flex items-center justify-between text-sm text-text-secondary">
+                                                                                        <span>Top 2 models • refreshed
+                                                                                            regularly</span>
+                                                                                        <a href="/leaderboard"
+                                                                                            class="text-primary font-semibold hover:underline">Full
+                                                                                            boards</a>
+                                                                                    </div>
+                                                                    </article>
+                                                                    <% }) %>
+                        </div>
+
+                        <div class="mt-10 text-center">
+                            <a href="/leaderboard" class="btn btn-primary px-8 py-4 text-lg">View full leaderboard</a>
+                        </div>
+                    </div>
+                </section>
+                <% } %>
+
+                    <!-- Reports Section (Home) -->
+                    <section class="py-16 bg-dark-bg">
+                        <div class="max-w-7xl mx-auto px-4">
+                            <div class="mb-8 text-center">
+                                <h2 class="text-4xl font-bold text-text-primary mb-3">Latest Reports</h2>
+                                <p class="text-text-secondary mb-4">Research briefs and deep dives from our team.</p>
+                                <a href="/reports"
+                                    class="btn btn-primary inline-flex items-center gap-2 px-6 py-3 text-base">
+                                    View All Reports
+                                    <span aria-hidden>↗</span>
+                                </a>
+                            </div>
+
+                            <div id="homeReports" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                                <div class="col-span-1 md:col-span-2 lg:col-span-3 text-text-secondary">Loading
+                                    reports...</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- About Section -->
+                    <section class="py-20 bg-dark-bg">
+                        <div class="max-w-4xl mx-auto px-4 text-center">
+                            <h2 class="text-4xl font-bold mb-12">About The Benchmark Hub</h2>
+                            <p class="text-text-secondary text-lg mb-6 leading-relaxed">
+                                Benchmark Hub provides comprehensive, objective performance analysis of Large Language
+                                Models.
+                                Our testing methodology ensures fair comparisons across multiple dimensions including
+                                speed,
+                                accuracy, reasoning capabilities, and cost-effectiveness.
+                            </p>
+                            <p class="text-text-secondary text-lg leading-relaxed">
+                                We continuously update our benchmarks to reflect the latest model releases and
+                                improvements,
+                                helping developers, researchers, and organizations make informed decisions about which
+                                LLM
+                                best suits their needs.
+                            </p>
+                        </div>
+                    </section>
+
+                    <!-- Footer -->
+                    <footer class="bg-card-bg border-t border-border-color py-12 mt-20">
+                        <div class="max-w-6xl mx-auto px-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-8">
+                                <div>
+                                    <h3 class="text-xl font-semibold mb-2">The Benchmark Hub</h3>
+                                    <p class="text-text-secondary">Comprehensive LLM Performance Analysis</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-8">
+                                    <div>
+                                        <h4 class="font-semibold mb-4">Navigation</h4>
+                                        <ul class="space-y-2">
+                                            <li><a href="/"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Home</a>
+                                            </li>
+                                            <li><a href="/benchmarks"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Benchmarks</a>
+                                            </li>
+                                            <li><a href="/models"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Models</a>
+                                            </li>
+                                            <li><a href="/compare"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Compare</a>
+                                            </li>
+                                            <li><a href="/reports"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Our
+                                                    Reports</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold mb-4">Resources</h4>
+                                        <ul class="space-y-2">
+                                            <li><a href="#"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Documentation</a>
+                                            </li>
+                                            <li><a href="#"
+                                                    class="text-text-secondary hover:text-primary transition-colors">API</a>
+                                            </li>
+                                            <li><a href="#"
+                                                    class="text-text-secondary hover:text-primary transition-colors">Methodology</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-t border-border-color pt-8 text-center text-text-secondary text-sm">
+                                <p>&copy; 2025 The Benchmark Hub. All rights reserved.</p>
+                            </div>
+                        </div>
+                    </footer>
+
+                    <script src="/js/main.js"></script>
+                    <script>
+                        // Rotating text animation for use cases
+                        const useCases = [
+                            'LEGAL',
+                            'CODING',
+                            'HEALTHCARE',
+                            'FINANCE',
+                            'EDUCATION',
+                            'RESEARCH',
+                            'CUSTOMER SUPPORT',
+                            'CONTENT CREATION'
+                        ];
+                        let currentIndex = 0;
+                        const rotatingTextElement = document.getElementById('rotatingText');
+
+                        function rotateText() {
+                            if (rotatingTextElement) {
+                                currentIndex = (currentIndex + 1) % useCases.length;
+                                rotatingTextElement.style.animation = 'none';
+                                setTimeout(() => {
+                                    rotatingTextElement.textContent = useCases[currentIndex];
+                                    rotatingTextElement.style.animation = 'fadeInOut 0.5s ease-in-out';
+                                }, 50);
+                            }
+                        }
+
+                        // Start rotation after page load
+                        if (rotatingTextElement) {
+                            setInterval(rotateText, 2500);
+                        }
+
+                        // Mini charts for leaderboard cards
+                        window.addEventListener('DOMContentLoaded', () => {
+                            const charts = document.querySelectorAll('.leaderboard-mini-chart');
+                            if (!charts.length) return;
+
+                            const script = document.createElement('script');
+                            script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+                            script.onload = () => {
+                                charts.forEach((canvas) => {
+                                    const value = parseFloat(canvas.dataset.value || '0');
+                                    const label = canvas.dataset.label || 'Score';
+                                    const pct = isNaN(value) ? 0 : Math.min(100, Math.max(0, value));
+                                    new Chart(canvas.getContext('2d'), {
+                                        type: 'doughnut',
+                                        data: {
+                                            labels: [label, ''],
+                                            datasets: [{
+                                                data: [pct, 100 - pct],
+                                                backgroundColor: ['rgba(25,118,210,0.8)', 'rgba(225,231,239,0.8)'],
+                                                borderWidth: 0,
+                                                cutout: '70%'
+                                            }]
+                                        },
+                                        options: {
+                                            responsive: false,
+                                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                                            animation: false
+                                        }
+                                    });
+                                });
+                            };
+                            document.body.appendChild(script);
+                        });
+                    </script>
+</body>
+
+</html>

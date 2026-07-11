@@ -1,0 +1,211 @@
+<!-- Navigation -->
+<% const navLinkClass=(page)=> `nav-link text-text-secondary hover:text-primary transition-colors font-medium
+    ${currentPage === page ? 'text-primary active' : ''}`;
+    %>
+    <nav
+        class="app-navbar bg-dark-bg/95 dark:bg-dark-bg/95 backdrop-blur-md border-b border-border-color sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <a href="/" class="nav-brand flex items-center gap-3 hover:opacity-80 transition-opacity"
+                    aria-label="The Benchmark Hub home">
+                    <span class="logo-stack" aria-hidden="true">
+                        <img src="/img/light-logo.png" alt="" class="logo-light" />
+                        <img src="/img/dark-logo.png" alt="" class="logo-dark" />
+                    </span>
+                    <span class="sr-only">The Benchmark Hub</span>
+                </a>
+                <div class="flex items-center gap-8">
+                    <ul class="hidden md:flex gap-8">
+                        <li>
+                            <a href="/" class="<%= navLinkClass('home') %>">
+                                Home
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/benchmarks" class="<%= navLinkClass('benchmarks') %>">
+                                Benchmarks
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/leaderboard" class="<%= navLinkClass('leaderboard') %>">
+                                Leaderboard
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/compare" class="<%= navLinkClass('compare') %>">
+                                Compare
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/playground" class="<%= navLinkClass('playground') %>">
+                                Playground
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/news" class="<%= navLinkClass('news') %>">
+                                News
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/reports" class="<%= navLinkClass('reports') %>">
+                                Our Reports
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button id="mobile-menu-toggle"
+                        class="md:hidden nav-icon p-2 rounded-lg bg-card-bg border border-border-color hover:bg-border-color transition-colors">
+                        <svg class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button id="theme-toggle"
+                        class="nav-icon p-2 rounded-lg bg-card-bg border border-border-color hover:bg-border-color transition-colors"
+                        title="Toggle dark mode">
+                        <svg id="sun-icon" class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                        <svg id="moon-icon" class="w-5 h-5 text-text-primary hidden" fill="currentColor"
+                            viewBox="0 0 24 24">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-border-color pt-4">
+                <ul class="flex flex-col gap-4">
+                    <li>
+                        <a href="/" class="<%= navLinkClass('home') %>">
+                            Home
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/benchmarks" class="<%= navLinkClass('benchmarks') %>">
+                            Benchmarks
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/leaderboard" class="<%= navLinkClass('leaderboard') %>">
+                            Leaderboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/compare" class="<%= navLinkClass('compare') %>">
+                            Compare
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/playground" class="<%= navLinkClass('playground') %>">
+                            Playground
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/news" class="<%= navLinkClass('news') %>">
+                            News
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/reports" class="<%= navLinkClass('reports') %>">
+                            Our Reports
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+        .app-navbar {
+            background: rgba(var(--card), 0.95);
+            border-color: rgba(var(--border), 0.65);
+            color: rgb(var(--text-primary));
+        }
+
+        .app-navbar .nav-brand {
+            color: rgb(var(--primary));
+            height: 4rem;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .app-navbar .nav-brand img {
+            height: 100%;
+            width: auto;
+        }
+
+        .logo-stack {
+            position: relative;
+            display: inline-flex;
+            width: 200px;
+            height: 130px;
+            margin-top: -0.4rem;
+            margin-bottom: -0.4rem;
+        }
+
+        .logo-stack img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity .2s ease;
+            transform: scale(1.05);
+        }
+
+        body.dark .logo-light {
+            opacity: 0;
+        }
+
+        body.dark .logo-dark {
+            opacity: 1;
+        }
+
+        body:not(.dark) .logo-light {
+            opacity: 1;
+        }
+
+        body:not(.dark) .logo-dark {
+            opacity: 0;
+        }
+
+        .app-navbar .nav-link {
+            color: rgb(var(--text-secondary));
+        }
+
+        .app-navbar .nav-link:hover,
+        .app-navbar .nav-link.active {
+            color: rgb(var(--primary));
+        }
+
+        .app-navbar .nav-icon {
+            color: rgb(var(--text-primary));
+        }
+
+        .app-navbar .nav-icon:hover {
+            background: rgba(var(--border), 0.15);
+        }
+    </style>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+    </script>

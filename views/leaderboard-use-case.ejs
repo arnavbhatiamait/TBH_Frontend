@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Benchmark Hub — Use Case Leaderboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        primary: 'rgb(var(--primary))',
+                        secondary: 'rgb(var(--secondary))',
+                        accent: 'rgb(var(--accent))',
+                        'dark-bg': 'rgb(var(--dark-bg))',
+                        'card-bg': 'rgb(var(--card))',
+                        'text-primary': 'rgb(var(--text-primary))',
+                        'text-secondary': 'rgb(var(--text-secondary))',
+                        'border-color': 'rgb(var(--border))',
+                        success: 'rgb(var(--success))',
+                        warning: 'rgb(var(--warning))'
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --primary: 25, 118, 210;
+            --secondary: 0, 168, 232;
+            --accent: 236, 72, 153;
+            --highlight: 25, 118, 210;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+            --bg: 245, 247, 250;
+            --panel: 255, 255, 255;
+            --hero: 25, 118, 210;
+            --dark-bg: 15, 23, 42;
+            --card: 255, 255, 255;
+            --text-primary: 51, 51, 51;
+            --text-secondary: 102, 102, 102;
+            --text-muted: 102, 102, 102;
+            --border: 224, 224, 224;
+            --glow: 59, 130, 246;
+        }
+
+        body.dark {
+            --primary: 99, 102, 241;
+            --secondary: 139, 92, 246;
+            --accent: 236, 72, 153;
+            --highlight: 99, 102, 241;
+            --bg: 15, 23, 42;
+            --panel: 30, 41, 59;
+            --hero: 99, 102, 241;
+            --dark-bg: 15, 23, 42;
+            --card: 30, 41, 59;
+            --text-primary: 241, 245, 249;
+            --text-secondary: 203, 213, 225;
+            --text-muted: 203, 213, 225;
+            --border: 51, 65, 85;
+            --glow: 99, 102, 241;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, rgba(var(--bg), 1), rgba(var(--bg), 0.94));
+            color: rgb(var(--text-primary));
+            min-height: 100vh;
+        }
+
+        main {
+            padding: 3rem 1.25rem 4rem;
+        }
+
+        .page-shell {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .hero {
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            background: linear-gradient(180deg, rgba(var(--primary), 0.08), rgba(var(--card), 0.96));
+            border: 1px solid rgba(var(--border), 0.6);
+            box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 25% 25%, rgba(var(--secondary), 0.16), transparent 55%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: clamp(2.9rem, 5vw, 3.6rem);
+            font-weight: 800;
+            color: rgb(var(--primary));
+            text-shadow: 0 10px 28px rgba(var(--primary), 0.2);
+        }
+
+        .hero-actions {
+            margin-top: 1.25rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(var(--primary), 0.4);
+            background: rgba(var(--primary), 0.12);
+            color: rgb(var(--primary));
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 24px rgba(var(--primary), 0.16);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(var(--primary), 0.22);
+        }
+
+        .message-panel {
+            padding: 1rem 1.15rem;
+            border-radius: 18px;
+            border: 1px solid rgba(var(--border), 0.5);
+            background: rgba(var(--panel), 0.85);
+        }
+
+        .table-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .table-block {
+            border-radius: 26px;
+            border: 1px solid rgba(var(--border), 0.6);
+            background: linear-gradient(180deg, rgba(var(--card), 0.98), rgba(var(--panel), 0.94));
+            box-shadow: 0 18px 32px rgba(2, 6, 23, 0.18);
+            padding: 1.75rem;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+
+        .table-heading h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: none;
+            color: rgb(var(--text-primary));
+        }
+
+        .table-wrapper {
+            margin-top: 1rem;
+            overflow: hidden;
+            border-radius: 20px;
+            border: 1px solid rgba(var(--border), 0.45);
+            background: rgba(var(--card), 0.92);
+            box-shadow: inset 0 1px 0 rgba(var(--border), 0.35);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+            background: transparent;
+        }
+
+        th,
+        td {
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid rgba(var(--border), 0.35);
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.85rem;
+            background: rgba(var(--primary), 0.08);
+            color: rgb(var(--text-primary));
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+        }
+
+        tbody tr:hover td {
+            background: rgba(var(--primary), 0.08);
+        }
+
+        tbody tr:nth-child(odd) td {
+            background: rgba(var(--border), 0.18);
+        }
+
+        .no-tables {
+            padding: 2rem;
+            border-radius: 18px;
+            border: 1px dashed rgba(var(--border), 0.6);
+            background: rgba(var(--panel), 0.85);
+            color: rgba(var(--text-muted), 1);
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 2rem;
+            }
+
+            .table-block {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-inter">
+    <%- include('components/navbar.ejs', { currentPage: 'leaderboard' }); %>
+        <main>
+            <div class="page-shell">
+                <% const useCases=Array.isArray(leaderboardUseCases) ? leaderboardUseCases : []; const
+                    hasUseCase=Boolean(useCase && Array.isArray(useCase.tables)); const lastUpdatedLabel=lastUpdated ?
+                    new Date(lastUpdated).toLocaleString('en-US', { dateStyle: 'medium' , timeStyle: 'short' })
+                    : 'Syncing now' ; const tables=hasUseCase ? useCase.tables : []; const totalRows=tables.reduce((sum,
+                    table)=> (
+                    sum + (Array.isArray(table.rows) ? table.rows.length : 0)
+                    ), 0);
+                    const heroTitle = useCase?.name || 'Use case leaderboard';
+                    const rowsAll = tables.reduce((acc, table) => acc.concat(Array.isArray(table.rows) ? table.rows :
+                    []), []);
+                    const uniqueModels = new Set();
+                    rowsAll.forEach((row) => {
+                    const candidate = row?.model ?? row?.Model ?? row?.['Model Name'] ?? row?.['modelName'] ?? row?.name
+                    ?? '';
+                    if (candidate) uniqueModels.add(candidate);
+                    });
+                    const metricsSet = new Set();
+                    tables.forEach((table) => {
+                    if (Array.isArray(table.columns)) {
+                    table.columns.forEach((column) => metricsSet.add(column));
+                    }
+                    });
+                    const metricCount = metricsSet.size || 0;
+                    const tableCount = tables.length;
+                    const modelsCount = uniqueModels.size || rowsAll.length;
+                    const defaultDescriptions = {
+                        constraint_bench: 'Evaluates safety-first reasoning under strict constraints and policy guardrails. Models face red-team style prompts, instruction adherence checks, refusal accuracy, and boundary conditions to expose brittleness.',
+                        video_generation: 'Scores story-driven video models on motion consistency, frame coherence, lip sync, text rendering, temporal alignment, and safety filters across varied shot types and prompts.',
+                        image_generation: 'Ranks still-image models on fidelity, composition, text rendering, fine-grain details, and safety/NSFW defenses using aesthetic raters and pairwise preference/Elo comparisons.',
+                        speech_generation: 'Benchmarks TTS models for intelligibility, natural prosody, speaker similarity, noise robustness, latency, and hallucination-free rendering across multiple voices and languages.',
+                        multimodal_reasoning: 'Tests visual+text reasoning on spatial layouts, charts, documents, OCR, temporal sequences, and grounded captions to reveal models that truly fuse modalities.',
+                        agentic_search: 'Measures retrieval-augmented agents on query planning, evidence recall, grounded answers, citation quality, latency, and recency across web/news domains.',
+                        deep_research_agent: 'Evaluates long-horizon research agents on multi-hop reasoning, source aggregation, citation faithfulness, synthesis clarity, and domain breadth (STEM, humanities, policy).',
+                        complex_resoning: 'The Benchmark Hub complex reasoning leaderboard rigorously evaluates frontier models across math proofs, coding puzzles, temporal and spatial reasoning, multi-step logic, and abstract problem-solving. Scores come from curated suites, ensemble judges, and consistency checks to highlight systems that stay reliable under varied reasoning workloads.'
+                    };
+                    const useCaseDescription = useCase?.description || defaultDescriptions[useCase?.key] || 'This leaderboard highlights how models perform across the tasks and metrics for this use case.';
+                    %>
+                    <section class="hero">
+                        <div class="hero-content">
+                            <p class="text-xs uppercase tracking-[0.4em]" style="color: rgba(var(--text-muted), 1);">Use
+                                case</p>
+                            <h1 class="hero-title">
+                                <%= heroTitle %>
+                            </h1>
+                        </div>
+                        <div class="hero-actions">
+                            <a class="back-button" href="/leaderboard">← Back to leaderboard</a>
+                        </div>
+                    </section>
+
+                    <section class="message-panel" style="background: rgba(var(--panel), 0.92);">
+                        <p style="margin: 0 0 0.5rem 0; color: rgb(var(--text-primary)); font-weight: 600;">About this leaderboard</p>
+                        <p style="margin: 0 0 0.75rem 0; color: rgb(var(--text-secondary));"><%= useCaseDescription %></p>
+                        <p style="margin: 0; color: rgb(var(--text-secondary));">
+                            We stress-test models with curated simulations that blend structured benchmarks and open-ended prompts. Each table captures a distinct slice of the use case, and models are compared consistently across shared metrics to surface leaders, trade-offs, and surprising strengths.
+                        </p>
+                    </section>
+
+                    <% if (errorMessage) { %>
+                        <div class="message-panel">
+                            <p>
+                                <%= errorMessage %>
+                            </p>
+                        </div>
+                        <% } %>
+
+                            <% if (!hasUseCase) { %>
+                                <div class="no-tables">
+                                    <% if (useCase) { %>
+                                        No tables have been synced for this use case yet.
+                                        <% } else { %>
+                                            Use case not found. Return to the leaderboard overview to select
+                                            another use case.
+                                            <% } %>
+                                </div>
+                                <% } else { %>
+                                    <section class="table-section">
+                                        <% useCase.tables.forEach((table, index)=> {
+                                            const columns = Array.isArray(table.columns) && table.columns.length
+                                            ? table.columns
+                                            : (Array.isArray(table.rows) && table.rows.length
+                                            ? Object.keys(table.rows[0])
+                                            : ['Rank', 'Model', 'Metric']);
+                                            const rows = Array.isArray(table.rows) ? table.rows : [];
+                                            const columnCount = columns.length;
+                                            const tableName = table.title || table.name || heroTitle;
+                                            %>
+                                            <article class="table-block">
+                                                <div class="table-heading">
+                                                    <div>
+                                                        <h3>
+                                                            <%= tableName %>
+                                                        </h3>
+                                                    </div>
+                                                </div>
+                                                <div class="table-wrapper">
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <% columns.forEach((column)=> { %>
+                                                                    <th>
+                                                                        <%= column %>
+                                                                    </th>
+                                                                    <% }); %>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <% if (rows.length) { %>
+                                                                <% rows.forEach((row)=> { %>
+                                                                    <tr>
+                                                                        <% columns.forEach((column)=> { %>
+                                                                            <td>
+                                                                                <% const value=row[column] ?? '-' ; %>
+                                                                                    <% if (/model/i.test(column)) { %>
+                                                                                        <span
+                                                                                            style="font-weight: 700; color: rgb(var(--primary));">
+                                                                                            <%= value %>
+                                                                                        </span>
+                                                                                        <% } else { %>
+                                                                                            <%= value %>
+                                                                                                <% } %>
+                                                                            </td>
+                                                                            <% }); %>
+                                                                    </tr>
+                                                                    <% }); %>
+                                                                        <% } else { %>
+                                                                            <tr>
+                                                                                <td colspan="<%= columnCount %>">
+                                                                                    No rows available yet. The
+                                                                                    next API sync might update
+                                                                                    this table.
+                                                                                </td>
+                                                                            </tr>
+                                                                            <% } %>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </article>
+                                            <% }); %>
+                                    </section>
+                                    <% } %>
+            </div>
+        </main>
+        <script src="/js/main.js"></script>
+</body>
+
+</html>

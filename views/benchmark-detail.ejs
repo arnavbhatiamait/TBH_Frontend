@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= isModel ? provider + ' - The Benchmark Hub' : provider + ' Benchmarks - The Benchmark Hub' %>
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': 'rgb(var(--primary))',
+                        'secondary': 'rgb(var(--secondary))',
+                        'accent': 'rgb(var(--accent))',
+                        'dark-bg': 'rgb(var(--bg))',
+                        'card-bg': 'rgb(var(--card))',
+                        'text-primary': 'rgb(var(--text-primary))',
+                        'text-secondary': 'rgb(var(--text-secondary))',
+                        'border-color': 'rgb(var(--border))',
+                        'success': 'rgb(var(--success))',
+                        'warning': 'rgb(var(--warning))',
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: 25, 118, 210;
+            --secondary: 0, 168, 232;
+            --accent: 236, 72, 153;
+            --bg: 245, 247, 250;
+            --card: 255, 255, 255;
+            --text-primary: 51, 51, 51;
+            --text-secondary: 102, 102, 102;
+            --border: 224, 224, 224;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        .dark {
+            --primary: 99, 102, 241;
+            --secondary: 139, 92, 246;
+            --accent: 236, 72, 153;
+            --bg: 15, 23, 42;
+            --card: 30, 41, 59;
+            --text-primary: 241, 245, 249;
+            --text-secondary: 203, 213, 225;
+            --border: 51, 65, 85;
+            --success: 16, 185, 129;
+            --warning: 245, 158, 11;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, rgba(var(--primary), 0.95), rgba(var(--secondary), 0.95));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 8px 20px rgba(var(--primary), 0.18);
+        }
+
+        /* Remove background gradient in light theme only */
+        :root section.py-16 {
+            background: rgb(var(--bg)) !important;
+        }
+
+        /* AI Analysis Response Styling */
+        #ai-report {
+            line-height: 1.8;
+            font-size: 0.95rem;
+        }
+
+        #ai-report h1,
+        #ai-report h2,
+        #ai-report h3,
+        #ai-report h4,
+        #ai-report h5,
+        #ai-report h6 {
+            color: rgb(var(--primary));
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        #ai-report h1 {
+            font-size: 1.75rem;
+            border-bottom: 2px solid rgb(var(--primary)/30);
+            padding-bottom: 0.75rem;
+        }
+
+        #ai-report h2 {
+            font-size: 1.35rem;
+            border-left: 4px solid rgb(var(--primary));
+            padding-left: 1rem;
+        }
+
+        #ai-report h3 {
+            font-size: 1.15rem;
+        }
+
+        #ai-report p {
+            margin-bottom: 1rem;
+            color: rgb(var(--text-primary));
+        }
+
+        #ai-report strong {
+            color: rgb(var(--secondary));
+            font-weight: 700;
+        }
+
+        #ai-report ul,
+        #ai-report ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+
+        #ai-report li {
+            margin-bottom: 0.75rem;
+            color: rgb(var(--text-primary));
+        }
+
+        #ai-report li strong {
+            color: rgb(var(--primary));
+        }
+
+        #ai-report code {
+            background: rgb(var(--bg));
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.25rem;
+            color: rgb(var(--secondary));
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        #ai-report blockquote {
+            border-left: 4px solid rgb(var(--primary));
+            padding: 1rem 0 1rem 1.5rem;
+            margin: 1.5rem 0;
+            background: rgb(var(--primary)/5);
+            border-radius: 0.5rem;
+            color: rgb(var(--text-secondary));
+        }
+
+        #ai-report table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        #ai-report table th {
+            background: rgb(var(--primary)/10);
+            color: rgb(var(--primary));
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 2px solid rgb(var(--primary));
+            font-weight: 700;
+        }
+
+        #ai-report table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgb(var(--border));
+        }
+
+        #ai-report table tr:hover {
+            background: rgb(var(--primary)/5);
+        }
+    </style>
+</head>
+
+<body class="bg-dark-bg text-text-primary font-inter">
+    <%- include('components/navbar.ejs', { currentPage: 'benchmarks' }); %>
+
+        <!-- Header Section -->
+        <section class="py-16 bg-dark-bg text-center">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="text-sm text-text-secondary mb-4">
+                    <a href="/benchmarks" class="text-primary hover:underline">Benchmarks</a> &gt; <span>
+                        <%= provider %>
+                    </span>
+                </div>
+                <h1 class="text-5xl font-black mb-4">
+                    <span class="gradient-text">
+                        <%= isModel ? provider : provider + ' Benchmarks' %>
+                    </span>
+                </h1>
+                <p class="text-text-secondary text-xl max-w-2xl mx-auto">
+                    <%= isModel ? 'Detailed performance analysis of ' + provider : 'Detailed performance analysis of ' +
+                        provider + '\' s AI models' %>
+                </p>
+            </div>
+        </section>
+
+        <!-- Provider Overview -->
+        <section class="py-12 bg-dark-bg">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="bg-card-bg border border-border-color rounded-xl p-8" id="providerOverview">
+                    <div class="text-center text-text-secondary">Loading provider information...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benchmarks Section -->
+        <section class="py-12 bg-dark-bg">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-3xl font-bold">All Benchmarks</h2>
+                    <div class="flex items-center gap-2">
+                        <label for="sortBy" class="text-sm font-medium text-text-secondary">Sort by:</label>
+                        <select id="sortBy"
+                            class="bg-card-bg border border-border-color text-text-primary px-4 py-2 rounded-lg focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                            <option value="date">Latest First</option>
+                            <option value="name">Model Name</option>
+                            <option value="reasoning">GPQA Diamond (Reasoning)</option>
+                            <option value="accuracy">Humanity's Last Exam (Overall)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="space-y-6" id="benchmarksContainer">
+                    <div class="text-center text-text-secondary">Loading benchmarks...</div>
+                </div>
+                <div id="ai-analysis-section"
+                    class="mt-12 bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20 rounded-xl p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">✨ AI Analysis</h2>
+                            <p class="text-text-secondary">Get AI-powered insights on your benchmark performance</p>
+                        </div>
+                    </div>
+                    <button id="analyze-btn"
+                        class="bg-gradient-to-r from-primary to-secondary text-white px-6 py-3 rounded-lg font-semibold hover:shadow-lg hover:shadow-primary/50 transition-all duration-300 mb-4">Analyze
+                        All Scores</button>
+                    <div id="ai-report"
+                        class="bg-card-bg border border-border-color rounded-lg p-6 mt-6 overflow-x-auto prose prose-invert max-w-none text-text-primary min-h-[200px] hidden">
+                    </div>
+                    <div id="ai-loading" class="text-center text-text-secondary py-8 hidden">
+                        <div class="inline-block">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                            <p class="mt-2">Analyzing your scores...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-card-bg border-t border-border-color py-12 mt-20">
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-8">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2">The Benchmark Hub</h3>
+                        <p class="text-text-secondary">Comprehensive LLM Performance Analysis</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-semibold mb-4">Navigation</h4>
+                            <ul class="space-y-2">
+                                <li><a href="/"
+                                        class="text-text-secondary hover:text-primary transition-colors">Home</a>
+                                </li>
+                                <li><a href="/benchmarks"
+                                        class="text-text-secondary hover:text-primary transition-colors">Benchmarks</a>
+                                </li>
+                                <li><a href="/models"
+                                        class="text-text-secondary hover:text-primary transition-colors">Models</a></li>
+                                <li><a href="/compare"
+                                        class="text-text-secondary hover:text-primary transition-colors">Compare</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-border-color pt-8 text-center text-text-secondary text-sm">
+                    <p>&copy; 2025 The Benchmark Hub. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+        <script>
+            const provider = "<%= provider %>";
+            const isModel = <%= isModel || false %>;
+        </script>
+        <script src="/js/main.js"></script>
+        <!-- Marked.js for Markdown rendering -->
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="/js/benchmark-detail.js"></script>
+</body>
+
+</html>
